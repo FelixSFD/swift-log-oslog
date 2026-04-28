@@ -89,7 +89,16 @@ public struct LoggingOSLog: LogHandler {
         This function is called by [SwiftLog](https://github.com/apple/swift-log).
      */
     public func log(event: LogEvent) {
-        self.log(level: event.level, message: event.message, metadata: event.metadata, source: event.source, file: event.file, function: event.function, line: event.line)
+        let metadataCSV = Self.joinedMetadata(self.metadata, self.metadataProvider?.get(), event.metadata)
+        let messageParts = [event.message.description, metadataCSV]
+
+        var message = messageParts.compactMap { $0 }.joined(separator: " → ")
+        
+        if let error = event.error {
+            message = "\(message); \(error.localizedDescription)"
+        }
+        
+        self.oslogger.log(level: OSLogType.from(loggerLevel: event.level), "\(message, privacy: .public)")
     }
 
 	/**
