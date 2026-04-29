@@ -95,7 +95,7 @@ public struct LoggingOSLog: LogHandler {
         var message = messageParts.compactMap { $0 }.joined(separator: " → ")
         
         if let error = event.error {
-            message = "\(message); \(error.localizedDescription)"
+            message = "\(message)\nError: \(error.localizedDescription)"
         }
         
         self.oslogger.log(level: OSLogType.from(loggerLevel: event.level), "\(message, privacy: .public)")
